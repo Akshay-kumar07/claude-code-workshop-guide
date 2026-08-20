@@ -1,0 +1,891 @@
+<title>Claude Code Workshop Setup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f2efe8;
+    --ink: #1f2430;
+    --muted: #626b76;
+    --accent: #2f6f5e;
+    --accent-ink: #1f4a3d;
+    --accent-soft: #e4efec;
+    --border: #e3e0d8;
+    --danger: #a3432f;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c;
+      --surface: #1b1f26;
+      --surface-2: #20252d;
+      --ink: #e8e6df;
+      --muted: #99a2ac;
+      --accent: #5fb79a;
+      --accent-ink: #bfe7d9;
+      --accent-soft: #1e2f2a;
+      --border: #2a2f38;
+      --danger: #d98a76;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #14171c;
+    --surface: #1b1f26;
+    --surface-2: #20252d;
+    --ink: #e8e6df;
+    --muted: #99a2ac;
+    --accent: #5fb79a;
+    --accent-ink: #bfe7d9;
+    --accent-soft: #1e2f2a;
+    --border: #2a2f38;
+    --danger: #d98a76;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-ink); }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+
+  /* ---- top nav ---- */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .brand strong { color: var(--ink); }
+  .navlinks {
+    display: flex;
+    gap: 18px;
+    font-size: 0.85rem;
+    overflow-x: auto;
+  }
+  .navlinks a {
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .navlinks a:hover { color: var(--accent-ink); }
+
+  /* ---- header ---- */
+  header.hero {
+    padding: 56px 0 8px;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    margin: 0 0 16px;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 60ch;
+    margin: 0 0 8px;
+  }
+
+  /* ---- summary card ---- */
+  .summary-card {
+    margin: 32px 0 48px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .summary-card h2 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .summary-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+  .summary-flow .step {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .summary-flow .arrow { color: var(--muted); }
+  .summary-note {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ---- generic section ---- */
+  section {
+    padding: 40px 0 8px;
+    border-top: 1px solid var(--border);
+  }
+  section:first-of-type { border-top: none; }
+  h2.section-title {
+    font-size: 1.4rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    max-width: 62ch;
+  }
+
+  /* ---- checklist ---- */
+  .checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .checklist li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .checklist svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+  .checklist .item-title {
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+  .checklist .item-sub {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 2px;
+  }
+  .checklist code { font-size: 0.82rem; }
+
+  /* ---- steps ---- */
+  .steps { display: grid; gap: 18px; }
+  .step-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px 22px 64px;
+  }
+  .step-num {
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--surface);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+  }
+  .step-card p.step-desc {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .step-card p.step-desc:last-child { margin-bottom: 0; }
+
+  pre {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 10px;
+    position: relative;
+  }
+  pre:last-child { margin-bottom: 0; }
+  pre code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink);
+    white-space: pre;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--accent-ink); border-color: var(--accent); }
+  .copy-btn:focus-visible, a:focus-visible, .navlinks a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .prompt-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .prompt-box .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-ink);
+    margin: 0 0 6px;
+  }
+
+  .optional-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .info-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0 0 24px;
+  }
+  .info-box strong { color: var(--ink); }
+
+  /* ---- troubleshooting ---- */
+  .trouble {
+    display: grid;
+    gap: 12px;
+  }
+  .trouble-item {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--danger);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    background: var(--surface);
+  }
+  .trouble-item .q {
+    font-weight: 500;
+    font-size: 0.92rem;
+    margin: 0 0 4px;
+  }
+  .trouble-item .a {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin: 0;
+  }
+  .trouble-item code { font-size: 0.82rem; }
+
+  code {
+    font-family: var(--font-mono);
+    background: var(--surface-2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .step-card { padding: 18px 16px 20px 54px; }
+    .step-num { left: 12px; width: 26px; height: 26px; font-size: 0.75rem; }
+  }
+
+  /* ---- OS switch ---- */
+  .os-switch {
+    position: sticky;
+    top: 53px;
+    z-index: 9;
+    display: flex;
+    gap: 8px;
+    padding: 10px 0;
+    margin-bottom: 4px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .os-btn {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .os-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--surface);
+  }
+  .os-hint {
+    align-self: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .win-only { display: none; }
+  body[data-os="windows"] .win-only { display: block; }
+  body[data-os="windows"] .mac-only { display: none; }
+  pre.win-only, pre.mac-only { display: none; }
+  body:not([data-os="windows"]) pre.mac-only { display: block; }
+  body[data-os="windows"] pre.win-only { display: block; }
+
+</style>
+
+<div class="topnav">
+  <div class="topnav-inner">
+    <span class="brand">workshop&nbsp;<strong>/setup</strong></span>
+    <nav class="navlinks">
+      <a href="#prereqs">Prereqs</a>
+      <a href="#setup">Setup</a>
+      <a href="#demo">The exercise</a>
+      <a href="#jira">Jira &amp; Confluence</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Hands-on session · bring a fresh machine</p>
+    <h1>Recreate the demo with Claude Code</h1>
+    <p class="lede">
+      Everything below assumes your laptop has nothing installed yet — not
+      even Claude Code. Section 2 gets every install out of the way in one
+      pass, ending with Claude Code running as a panel inside VS Code.
+      From that point on, you never type a command by hand again — you just
+      describe what you want in plain English, the same way this whole
+      demo was actually run.
+    </p>
+  </header>
+
+  <div class="summary-card">
+    <h2>What you'll build</h2>
+    <div class="summary-flow">
+      <span class="step">fork repo</span><span class="arrow">→</span>
+      <span class="step">ask Claude Code</span><span class="arrow">→</span>
+      <span class="step">branch + code change</span><span class="arrow">→</span>
+      <span class="step">tests pass</span><span class="arrow">→</span>
+      <span class="step">PR opened</span><span class="arrow">→</span>
+      <span class="step">review</span><span class="arrow">→</span>
+      <span class="step">merge</span>
+    </div>
+    <p class="summary-note">
+      Jira, Confluence, and the live S3/CloudFront deploy stay out of scope for
+      this exercise — those are wired to the presenter's own accounts and
+      infrastructure. Everyone still sees the full engineering loop: prompt →
+      code → tests → review → merge, just on infrastructure that's actually
+      yours to use.
+    </p>
+  </div>
+
+  <div class="os-switch">
+    <button type="button" class="os-btn active" data-os-btn="mac" aria-selected="true">🍎 macOS</button>
+    <button type="button" class="os-btn" data-os-btn="windows" aria-selected="false">🪟 Windows</button>
+    <span class="os-hint">↑ pick yours — the steps below change to match</span>
+  </div>
+
+  <section id="prereqs">
+    <h2 class="section-title">1 · Prerequisites</h2>
+    <p class="section-sub">Just one thing before we start — everything else, including Claude Code itself, gets installed together below.</p>
+    <ul class="checklist">
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <div>
+          <div class="item-title">A laptop you can install software on</div>
+          <div class="item-sub">Admin/owner access — a locked-down work laptop may block installers.</div>
+        </div>
+      </li>
+    </ul>
+    <div class="info-box">
+      <strong>Already have the Claude app on your laptop?</strong> That's a different product — the claude.ai chat app has no access to your files, terminal, or git, so it can't do any of the exercise below. This guide installs a separate tool, <strong>Claude Code</strong>, which is the one that actually edits code and opens PRs. Having claude.ai installed doesn't skip anything in Section 2.
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2 class="section-title">2 · Complete setup — from zero to ready</h2>
+    <p class="section-sub">Fourteen steps, run once, in order. The first ten happen in a terminal — that part's unavoidable, since nothing exists yet for Claude Code to run inside of. The last four install VS Code and Claude Code itself. Once you're done, you close the terminal and don't come back to it — everything from Section 3 onward happens by typing plain English into a chat panel.</p>
+
+    <div class="info-box">
+      <strong>Already have some of this?</strong> Skip whatever already works — just confirm it first.
+      <p class="step-desc" style="margin: 10px 0 0;">
+        <strong class="mac-only" style="display:block; color: var(--ink);">On macOS:</strong>
+        <span class="mac-only">There's only one real terminal environment, so anything already installed and working stays working. Have git, nvm/Node, and <code>gh</code> (signed in) already? Skip straight to Step 7. Have VS Code too? Skip to Step 13 — you still need that step to open the cloned repo folder before Step 14 makes sense.</span>
+        <strong class="win-only" style="display:block; color: var(--ink);">On Windows:</strong>
+        <span class="win-only">The question is <em>where</em> it's installed — native Windows and WSL are two separate environments that can't see each other's programs. Open the <strong>Ubuntu</strong> app and try <code>git --version</code>, <code>node --version</code>, <code>gh --version</code>: whatever responds there, skip its step below. Whatever's missing from <em>that specific terminal</em> still needs installing, even if a same-named tool already works in a plain PowerShell window elsewhere on your machine.</span>
+      </p>
+    </div>
+
+    <div class="steps">
+
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Create a free GitHub account</h3>
+        <p class="step-desc">Skip this if you already have one.</p>
+        <p class="step-desc">
+          1. Open <a href="https://github.com/join" target="_blank" rel="noopener">github.com/join</a> in your browser.<br>
+          2. Enter an email, password, and username, then follow the verification steps on screen.<br>
+          3. That's it for now — you'll log in again from the terminal in Step 6, no need to keep this tab open.
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Open a terminal</h3>
+        <p class="step-desc mac-only">
+          1. Press <code>Cmd + Space</code> to open Spotlight.<br>
+          2. Type <code>Terminal</code> and press <code>Enter</code>.<br>
+          3. A window with a text prompt opens — this is where every command below gets typed, one line at a time, followed by <code>Enter</code>.
+        </p>
+        <div class="win-only">
+          <p class="step-desc">
+            We're going to run everything inside <strong>WSL</strong> (Windows Subsystem for Linux) rather than plain PowerShell. Reason: tools like Git, nvm, and Claude Code install differently — sometimes incompatibly — on native Windows vs. Linux/Mac, and it's easy to end up with things installed in a window that can't see them. WSL sidesteps that entirely by giving you a real Linux environment, and every command in the rest of this guide becomes identical to macOS from here on.
+          </p>
+          <p class="step-desc">
+            1. Press the <code>Windows</code> key, type <code>PowerShell</code>, right-click it and choose <strong>Run as administrator</strong>.<br>
+            2. Paste this and press <code>Enter</code>:
+          </p>
+          <pre><button class="copy-btn" data-copy>Copy</button><code>wsl --install</code></pre>
+          <p class="step-desc">
+            3. Restart your computer when it asks you to.<br>
+            4. After restarting, an <strong>Ubuntu</strong> window opens on its own the first time — it'll ask you to create a username and password. This is separate from your Windows login; anything simple is fine, and yes, the password won't show as you type it.<br>
+            5. <strong>From now on, "open a terminal" means opening this Ubuntu app</strong> — search for <code>Ubuntu</code> in the Start menu. Not PowerShell, not Command Prompt.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Install Git</h3>
+        <p class="step-desc mac-only">
+          1. In the terminal from Step 2, paste this and press <code>Enter</code>:
+        </p>
+        <pre class="mac-only"><button class="copy-btn" data-copy>Copy</button><code>xcode-select --install</code></pre>
+        <p class="step-desc mac-only">
+          2. A popup appears asking to install developer tools — click <strong>Install</strong>, then <strong>Agree</strong>.<br>
+          3. Wait for it to finish (a few minutes). This installs Git along with it.<br>
+          4. Confirm it worked — paste this and press <code>Enter</code>, you should see a version number:
+        </p>
+        <pre class="mac-only"><button class="copy-btn" data-copy>Copy</button><code>git --version</code></pre>
+        <p class="step-desc win-only">
+          Ubuntu on WSL usually ships with Git already. In your Ubuntu terminal, paste this and press <code>Enter</code> — it installs Git if missing, or does nothing if it's already there:
+        </p>
+        <pre class="win-only"><button class="copy-btn" data-copy>Copy</button><code>sudo apt update && sudo apt install -y git</code></pre>
+        <p class="step-desc win-only">
+          You'll be asked for the Ubuntu password you just created in Step 2 — typing it won't show anything on screen, that's normal. Confirm it worked:
+        </p>
+        <pre class="win-only"><button class="copy-btn" data-copy>Copy</button><code>git --version</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h3>Install a Node.js version manager (nvm)</h3>
+        <p class="step-desc">The demo repo pins an exact Node.js version — a version manager makes matching it a single command instead of a manual reinstall. This step is identical on both platforms now: WSL and macOS are both "real" Unix terminals underneath.</p>
+        <p class="step-desc">1. Paste this and press <code>Enter</code>:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash</code></pre>
+        <p class="step-desc">2. Close and reopen your terminal (this reloads the shell so it picks up the new <code>nvm</code> command), then confirm it worked:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>nvm --version</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <h3>Install the GitHub CLI (<code>gh</code>)</h3>
+        <p class="step-desc">This is what lets you fork repos and open pull requests without leaving the terminal.</p>
+        <p class="step-desc mac-only">1. Install Homebrew first, if <code>brew --version</code> doesn't already work — paste this, press <code>Enter</code>, and enter your Mac password when asked:</p>
+        <pre class="mac-only"><button class="copy-btn" data-copy>Copy</button><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+        <p class="step-desc mac-only">2. Then install <code>gh</code>:</p>
+        <pre class="mac-only"><button class="copy-btn" data-copy>Copy</button><code>brew install gh</code></pre>
+        <p class="step-desc win-only">Ubuntu's package manager can install <code>gh</code> directly — paste this whole block at once and press <code>Enter</code>:</p>
+        <pre class="win-only"><button class="copy-btn" data-copy>Copy</button><code>sudo apt update && sudo apt install -y gh</code></pre>
+        <p class="step-desc win-only">If that says the package isn't found (older Ubuntu versions), use the official install script instead — <a href="https://github.com/cli/cli/blob/trunk/docs/install_linux.md#debian-ubuntu-linux-raspberry-pi-os-apt" target="_blank" rel="noopener">cli.github.com's Debian/Ubuntu instructions</a>.</p>
+        <p class="step-desc">Confirm it worked (close/reopen your terminal first if it was just installed):</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>gh --version</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">6</div>
+        <h3>Sign in to GitHub from the terminal</h3>
+        <p class="step-desc">1. Paste this and press <code>Enter</code>:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>gh auth login</code></pre>
+        <p class="step-desc">
+          2. Answer the prompts: <code>GitHub.com</code> → <code>HTTPS</code> → <code>Login with a web browser</code>.<br>
+          3. <strong>Important:</strong> when it asks <em>"Authenticate Git with your GitHub credentials?"</em>, type <code>Y</code> — this is the part that lets <code>git push</code> and PRs work later without a separate login. Saying no here won't cause a problem right away — the first real push doesn't happen until Claude Code commits and pushes during the exercise in Section 3 — but it's the #1 cause of a confusing auth error at that point.<br>
+          4. It shows you a one-time code — copy it, press <code>Enter</code> to open your browser, paste the code, and click <strong>Authorize</strong>.<br>
+          5. Back in the terminal, you should see "Logged in as &lt;your username&gt;".
+        </p>
+        <div class="info-box">
+          <strong>Browser didn't open, or the code doesn't work?</strong> Use a personal access token instead — just as easy, no browser hand-off required.
+          <p class="step-desc" style="margin: 10px 0 0;">
+            1. Go to <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a> (log in first if it asks).<br>
+            2. Under "Note", type anything — e.g. <code>workshop</code>. Set an expiration like <strong>7 days</strong> — it's only needed for today.<br>
+            3. Under "Select scopes", check <code>repo</code> and <code>workflow</code>.<br>
+            4. Scroll down and click <strong>Generate token</strong>.<br>
+            5. Copy the token shown — it's only displayed this once.<br>
+            6. Back in your terminal, run <code>gh auth login</code> again, but this time pick <code>GitHub.com</code> → <code>HTTPS</code> → <strong>Paste an authentication token</strong>, and paste it in.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">7</div>
+        <h3>Fork and clone the demo repo</h3>
+        <p class="step-desc">This copies the repo into your own GitHub account, then downloads that copy onto your machine. Paste this and press <code>Enter</code>:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>gh repo fork Akshay-kumar07/test-app --clone
+cd test-app</code></pre>
+        <p class="step-desc">You're now "inside" the project folder for every command that follows.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">8</div>
+        <h3>Install the exact Node.js version this repo needs</h3>
+        <p class="step-desc">Paste both lines, one at a time:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>nvm install
+nvm use</code></pre>
+        <p class="step-desc">Both commands read the version straight out of the repo's <code>.nvmrc</code> file — no need to type a version number yourself.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">9</div>
+        <h3>Install the project's dependencies</h3>
+        <p class="step-desc">Paste this and press <code>Enter</code> — it downloads everything the app needs (takes a minute or two):</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>npm install</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">10</div>
+        <h3>Sanity-check the app</h3>
+        <p class="step-desc">Paste this and press <code>Enter</code>:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>npm test -- --watchAll=false</code></pre>
+        <p class="step-desc">If you see every test pass, your machine now matches the one the demo ran on. Terminal work is basically done — four more steps, and Claude Code takes over from here.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">11</div>
+        <h3>Install VS Code</h3>
+        <p class="step-desc">1. Go to <a href="https://code.visualstudio.com" target="_blank" rel="noopener">code.visualstudio.com</a> and download the installer for your OS.<br>
+        2. Run it, accepting the defaults.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">12</div>
+        <h3>Connect VS Code to your Ubuntu environment<span class="optional-tag">Windows only</span></h3>
+        <p class="step-desc mac-only">Nothing extra to do here on macOS — VS Code's built-in terminal already opens the same shell you've been using.</p>
+        <div class="win-only">
+          <p class="step-desc">
+            Plain VS Code on Windows opens a PowerShell terminal by default — the wrong one, for the same reason as Step 2. You need the <strong>WSL extension</strong> so VS Code opens a window connected to your Ubuntu environment instead.
+          </p>
+          <p class="step-desc">
+            1. Open VS Code.<br>
+            2. Click the Extensions icon in the left sidebar (or press <code>Ctrl+Shift+X</code>).<br>
+            3. Search for <code>WSL</code> and install the one published by Microsoft.<br>
+            4. Press <code>Ctrl+Shift+P</code>, type <code>WSL: Connect to WSL</code>, and press <code>Enter</code>.<br>
+            5. A new VS Code window opens with <strong>WSL: Ubuntu</strong> in the bottom-left corner — that's confirmation you're connected. From now on, always open your project from this kind of window.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">13</div>
+        <h3>Open your cloned repo folder</h3>
+        <p class="step-desc mac-only">In VS Code: <strong>File → Open Folder</strong>, and select the <code>test-app</code> folder from Step 7.</p>
+        <p class="step-desc win-only">In the WSL-connected window from Step 12: <strong>File → Open Folder</strong>, and select the <code>test-app</code> folder from Step 7 (it'll be under something like <code>/home/&lt;your-ubuntu-username&gt;/test-app</code>).</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">14</div>
+        <h3>Install the Claude Code extension and sign in</h3>
+        <p class="step-desc">Already have the extension installed here? Just press <code>Ctrl+Esc</code> / <code>Cmd+Esc</code> and skip to Section 3 — no need to reinstall anything.</p>
+        <p class="step-desc">
+          1. Open the Extensions panel (<code>Ctrl+Shift+X</code> / <code>Cmd+Shift+X</code>).<br>
+          2. Search for <code>Claude Code</code>, published by Anthropic, and click <strong>Install</strong>.<br>
+          3. Once it's installed, press <code>Ctrl+Esc</code> (<code>Cmd+Esc</code> on Mac) — this opens the Claude Code panel as a sidebar. That's the chat window you'll use from here on; it is <em>not</em> a terminal.<br>
+          4. The first time, it asks you to sign in right there in the panel — follow the prompt (a Claude.ai account is the simplest option).
+        </p>
+        <div class="info-box">
+          <strong>Why a panel instead of typing <code>claude</code> in a terminal?</strong> They're the exact same Claude Code underneath — the panel is just a friendlier window for it. Everything stays in one place: chat on one side, your code and its diffs on the other, so you're not alt-tabbing between an editor and a separate terminal window. For the rest of this guide, <code>Ctrl+Esc</code> / <code>Cmd+Esc</code> opens (or re-opens) this panel any time you need it.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2 class="section-title">3 · Run the exercise</h2>
+    <p class="section-sub">No terminal from here on. Open the Claude Code panel (<code>Ctrl+Esc</code> / <code>Cmd+Esc</code>) if it isn't already open, and type into its message box at the bottom.</p>
+
+    <p class="step-desc" style="margin: 0 0 8px; color: var(--ink); font-weight: 500;">Type the same kind of request from the demo, scaled to what you own:</p>
+    <div class="prompt-box">
+      <p class="label">Type this into the panel</p>
+      I'd like to change the background color of the product listing page to
+      light grey. Implement it, run the tests, and open a PR on my fork.
+    </div>
+
+    <p class="step-desc" style="margin-top: 16px;">Claude Code will branch, edit the theme and global style files, run lint/tests, commit with a proper message, push, and open the PR — narrating each step as it goes, right there in the panel. Watch for:</p>
+    <ul class="checklist" style="margin-top: 10px;">
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <div>
+          <div class="item-title">The commit message format</div>
+          <div class="item-sub">This repo's commitlint hook rejects anything that isn't Conventional Commits — Claude Code matches it automatically.</div>
+        </div>
+      </li>
+      <li>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <div>
+          <div class="item-title">CI running on your fork</div>
+          <div class="item-sub">Your PR triggers the same lint/test/build workflow — no AWS credentials involved, so the deploy job simply won't run.</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="step-card" style="margin-top: 18px;">
+      <div class="step-num">✓</div>
+        <h3>Ask for a review, then merge<span class="optional-tag">your call</span></h3>
+        <p class="step-desc">Once CI is green, type into the same panel:</p>
+        <div class="prompt-box">
+          <p class="label">Type this into the panel</p>
+          The checks are passing on my PR — please review the diff, then
+          merge it and delete the branch.
+        </div>
+        <p class="step-desc">That's the full loop: a plain-language request became a reviewed, merged change — on infrastructure that's entirely yours, without typing a single git command yourself.</p>
+    </div>
+  </section>
+
+  <section id="jira">
+    <h2 class="section-title">4 · Jira &amp; Confluence<span class="optional-tag">optional</span></h2>
+    <p class="section-sub">Skip this section entirely and the exercise above still stands on its own. Add it only if you want to see the full loop — ticket → code → docs — and are willing to spend 5 extra minutes on setup.</p>
+
+    <div class="info-box">
+      <strong>What's an MCP?</strong> Model Context Protocol is the standard Claude Code uses to talk to outside tools — Jira, Confluence, GitHub, and others — as if they were built-in. No Jira/Confluence MCP connection means Claude Code simply can't see or create tickets/pages; everything else in this guide works without it.
+    </div>
+
+    <div class="steps">
+
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Create your own free Atlassian site</h3>
+        <p class="step-desc">
+          This is a real Jira + Confluence site, but a throwaway one — yours alone, nobody else's tickets or pages live on it, and you can delete it the moment the session ends.
+        </p>
+        <p class="step-desc">
+          1. Go to <a href="https://www.atlassian.com/try/cloud/signup?bundle=jira-software" target="_blank" rel="noopener">atlassian.com/try</a>.<br>
+          2. Sign up with your email (or the GitHub account from Step 1 of Setup).<br>
+          3. When asked to name your site, pick anything — e.g. <code>yourname-workshop</code>.<br>
+          4. Select <strong>Jira Software</strong> and <strong>Confluence</strong> as the products to include.<br>
+          5. Skip any team-invite prompts — this site is just for you.
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Connect Atlassian to Claude Code</h3>
+        <p class="step-desc">
+          1. In a browser, go to your <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">claude.ai connector settings</a>.<br>
+          2. Find <strong>Atlassian</strong> in the list and click <strong>Connect</strong>.<br>
+          3. Sign in with the same account you used to create your site in Step 1, and click <strong>Accept</strong> on the permissions screen.<br>
+          4. Back in the Claude Code panel, close it and reopen it with <code>Ctrl+Esc</code> / <code>Cmd+Esc</code> (or type <code>/mcp</code> into the message box) — Atlassian should now show up as connected.
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Verify it's working</h3>
+        <p class="step-desc">Type this into the panel:</p>
+        <div class="prompt-box">
+          <p class="label">Type this into the panel</p>
+          What Jira projects and Confluence spaces can you see?
+        </div>
+        <p class="step-desc">It should list the ones on your new site. If it says it has no Atlassian tools available, re-check Step 2 — the connector sometimes needs a fresh panel session to pick up.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <h3>Run the full loop</h3>
+        <p class="step-desc">Now the exercise from Section 3 can go end-to-end. Type this into the panel:</p>
+        <div class="prompt-box">
+          <p class="label">Type this into the panel</p>
+          Create a Jira ticket for changing the PLP background to light grey,
+          implement it, open a PR on my fork, and write a short Confluence
+          page summarizing what changed.
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <h3>Clean up afterward</h3>
+        <p class="step-desc">
+          1. Go to <a href="https://admin.atlassian.com" target="_blank" rel="noopener">admin.atlassian.com</a>.<br>
+          2. Open your workshop site's settings.<br>
+          3. Choose <strong>Delete site</strong> — this removes every ticket and page you created, permanently.<br>
+          4. Optionally, disconnect Atlassian from <a href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">claude.ai connector settings</a> too.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="troubleshooting">
+    <h2 class="section-title">5 · Troubleshooting</h2>
+    <div class="trouble">
+      <div class="trouble-item">
+        <p class="q">On Windows, <code>git</code>, <code>nvm</code>, or <code>gh</code> says "not recognized" during Steps 2–10</p>
+        <p class="a">You're almost certainly in a plain PowerShell or Command Prompt window, not the Ubuntu/WSL terminal from Step 2. Everything in this guide is installed inside WSL — a native Windows terminal can't see any of it. Check with <code>uname -a</code>: if it doesn't mention Linux, you're in the wrong terminal. Open the <strong>Ubuntu</strong> app from the Start menu instead.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q"><code>Ctrl+Esc</code> / <code>Cmd+Esc</code> doesn't open the Claude Code panel</p>
+        <p class="a">Confirm the extension actually installed: Extensions panel (<code>Ctrl+Shift+X</code>) → search "Claude Code" → it should say <strong>Installed</strong>, not <strong>Install</strong>. On Mac, this shortcut can clash with a system one — check <strong>System Settings → Keyboard → Keyboard Shortcuts</strong> if nothing happens, or open the panel from the Command Palette (<code>Cmd+Shift+P</code> → "Claude Code: Open") instead.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q"><code>nvm: command not found</code> right after installing it</p>
+        <p class="a">Open a new terminal tab, or run <code>source ~/.nvm/nvm.sh</code> — the installer edits your shell profile, but the current session hasn't reloaded it yet.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q">Commit rejected with a commitlint error</p>
+        <p class="a">The message needs a type prefix — <code>fix: …</code>, <code>feat: …</code>, <code>style: …</code>, etc. Claude Code handles this by default; if you commit by hand, match that format.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q"><code>gh</code> commands fail with a permissions/auth error</p>
+        <p class="a">Re-run <code>gh auth login</code> and confirm with <code>gh auth status</code> — make sure the <code>repo</code> and <code>workflow</code> scopes were granted.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q"><code>git push</code>, or Claude Code opening a PR, fails with "Authentication failed" / 403 / prompts for a username and password</p>
+        <p class="a">This means Step 6's "Authenticate Git with your GitHub credentials?" prompt got skipped or declined. Fix it without redoing the whole login:</p>
+        <pre><button class="copy-btn" data-copy>Copy</button><code>gh auth setup-git</code></pre>
+        <p class="a">Then confirm <code>gh auth status</code> shows you logged in, and retry the push. If a browser window pops up asking you to sign in to GitHub, that's expected the first time — approve it.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q">Coverage thresholds fail on <code>npm run test:coverage</code></p>
+        <p class="a">Only relevant if you add new logic beyond the demo's CSS change — a plain style edit shouldn't move coverage at all.</p>
+      </div>
+      <div class="trouble-item">
+        <p class="q">Claude Code says it has no Jira/Confluence tools available</p>
+        <p class="a">The Atlassian connector is authorized per <em>account</em>, not per panel session — double check you connected it at <code>claude.ai/settings/connectors</code>, then close and reopen the panel (or type <code>/mcp</code> into it) to pick it up.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Demo repo: <a href="https://github.com/Akshay-kumar07/test-app" target="_blank" rel="noopener">github.com/Akshay-kumar07/test-app</a></span>
+    <span>Questions mid-session — just ask.</span>
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.parentElement.querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = original; }, 1400);
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-os-btn]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var os = btn.getAttribute('data-os-btn');
+      document.body.setAttribute('data-os', os);
+      document.querySelectorAll('[data-os-btn]').forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    });
+  });
+</script>
